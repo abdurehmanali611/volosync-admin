@@ -1734,6 +1734,10 @@ export async function saveCrystalName(input: { id?: number; name: string }) {
   else await apexPost("/api/crystal-names/", body);
 }
 
+export async function createCrystalNames(names: string[]) {
+  await apexPost("/api/crystal-names/", { names: names.map((n) => n.trim()) });
+}
+
 export async function deleteCrystalName(id: number) {
   await apexDelete(`/api/crystal-names/${id}/`);
 }

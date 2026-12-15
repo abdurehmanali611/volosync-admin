@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   approveCrystalProposal,
+  createCrystalNames,
   deleteCrystalName,
   mergeCrystalProposal,
   saveCrystalName,
@@ -53,7 +54,7 @@ type Props = {
   onChanged: () => void;
 };
 
-type EditorState = { id?: number; name: string };
+type EditorState = { id?: number; name: string; extra: string[] };
 
 const PRIMARY_BUTTON =
   "h-10 shrink-0 cursor-pointer gap-2 self-start rounded-xl px-5 text-sm font-semibold shadow-[0_12px_28px_-16px_oklch(0.55_0.1_195/0.7)] ring-1 ring-[oklch(0.72_0.08_85/0.32)] transition-all duration-200 hover:brightness-110";
@@ -231,8 +232,14 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
     if (!editor) return;
     setSaving(true);
     try {
-      await saveCrystalName({ id: editor.id, name: editor.name });
-      toast.success(editor.id ? "Crystal name updated" : "Crystal name added");
+      if (editor.id) {
+        await saveCrystalName({ id: editor.id, name: editor.name });
+        toast.success("Crystal name updated");
+      } else {
+        const all = [editor.name, ...editor.extra].filter((n) => n.trim());
+        await createCrystalNames(all);
+        toast.success(all.length === 1 ? "Crystal name added" : `${all.length} crystal names added`);
+      }
       setEditor(null);
       onChanged();
     } catch (e) {
@@ -281,7 +288,7 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
               variant="ghost"
               className="h-8 w-8 cursor-pointer rounded-lg"
               aria-label={`Edit ${row.original.name}`}
-              onClick={() => setEditor({ id: row.original.id, name: row.original.name })}
+              onClick={() => setEditor({ id: row.original.id, name: row.original.name, extra: [] })}
             >
               <PencilLine className="h-4 w-4" />
             </Button>
@@ -330,7 +337,10 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
     [busyId, onChanged],
   );
 
-  const nameMissing = !editor?.name.trim();
+  const nameMissing = editor
+    ? !editor.name.trim() ||
+      (!editor.id && editor.extra.some((n) => !n.trim()))
+    : true;
 
   return (
     <div className="space-y-8">
@@ -374,7 +384,7 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
           <Button
             variant="apex"
             className={PRIMARY_BUTTON}
-            onClick={() => setEditor({ name: "" })}
+            onClick={() => setEditor({ name: "", extra: [] })}
           >
             <Plus className="h-4 w-4" />
             Add crystal name
@@ -408,13 +418,13 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
             <DialogDescription>
               {editor?.id
                 ? "Renaming only changes the list. Items already registered keep the name they have."
-                : "Stores will see this name in the Register item-name list."}
+                : "Add one or more names. Stores will see them in the Register item-name list."}
             </DialogDescription>
           </DialogHeader>
           {editor ? (
             <form
               id="crystal-name-form"
-              className="space-y-2 px-6 py-5"
+              className="max-h-[min(58vh,30rem)] space-y-2 overflow-y-auto px-6 py-5"
               onSubmit={(event) => {
                 event.preventDefault();
                 if (!nameMissing && !saving) void save();
@@ -432,6 +442,53 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
                 value={editor.name}
                 onChange={(event) => setEditor({ ...editor, name: event.target.value })}
               />
+              {!editor.id ? (
+                <div className="space-y-2 pt-1">
+                  {editor.extra.map((value, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <Input
+                        aria-label={`Item name ${index + 2}`}
+                        className="h-10"
+                        placeholder="Another item name"
+                        maxLength={255}
+                        value={value}
+                        onChange={(event) =>
+                          setEditor({
+                            ...editor,
+                            extra: editor.extra.map((v, i) =>
+                              i === index ? event.target.value : v,
+                            ),
+                          })
+                        }
+                      />
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        aria-label="Remove line"
+                        className="h-9 w-9 shrink-0 cursor-pointer text-destructive/80 hover:text-destructive"
+                        onClick={() =>
+                          setEditor({
+                            ...editor,
+                            extra: editor.extra.filter((_, i) => i !== index),
+                          })
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-9 cursor-pointer gap-1.5 rounded-lg text-xs font-semibold"
+                    onClick={() => setEditor({ ...editor, extra: [...editor.extra, ""] })}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add line
+                  </Button>
+                </div>
+              ) : null}
             </form>
           ) : null}
           <DialogFooter className="mx-0 mb-0 rounded-none border-t border-border/50 bg-black/20 px-6 py-4">
@@ -450,7 +507,7 @@ export function ApexCrystalNames({ names, proposals, onChanged }: Props) {
               disabled={saving || nameMissing}
               className="h-10 cursor-pointer gap-2 rounded-xl px-5 text-sm font-semibold"
             >
-              {saving ? "Saving…" : editor?.id ? "Save changes" : "Create name"}
+              {saving ? "Saving…" : editor?.id ? "Save changes" : editor && editor.extra.length ? `Create ${editor.extra.length + 1} names` : "Create name"}
             </Button>
           </DialogFooter>
         </DialogContent>
