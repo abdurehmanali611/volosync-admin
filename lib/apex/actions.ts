@@ -1695,6 +1695,61 @@ export async function deleteSalesAgent(id: number) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Crystal names                                                      */
+/* ------------------------------------------------------------------ */
+
+export type CrystalNameRow = { id: number; name: string; createdAt: string };
+
+export type CrystalProposalRow = {
+  id: number;
+  name: string;
+  tenantName: string;
+  timesUsed: number;
+  createdAt: string;
+};
+
+export async function fetchCrystalNames(): Promise<CrystalNameRow[]> {
+  const rows = await apexGet<Json[]>("/api/crystal-names/");
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    id: Number(row.id),
+    name: String(row.name ?? ""),
+    createdAt: String(row.created_at ?? ""),
+  }));
+}
+
+export async function fetchCrystalProposals(): Promise<CrystalProposalRow[]> {
+  const rows = await apexGet<Json[]>("/api/crystal-names/proposals/");
+  return (Array.isArray(rows) ? rows : []).map((row) => ({
+    id: Number(row.id),
+    name: String(row.name ?? ""),
+    tenantName: String(row.tenant_name ?? ""),
+    timesUsed: Number(row.times_used ?? 1),
+    createdAt: String(row.created_at ?? ""),
+  }));
+}
+
+export async function saveCrystalName(input: { id?: number; name: string }) {
+  const body = { name: input.name.trim() };
+  if (input.id) await apexPatch(`/api/crystal-names/${input.id}/`, body);
+  else await apexPost("/api/crystal-names/", body);
+}
+
+export async function deleteCrystalName(id: number) {
+  await apexDelete(`/api/crystal-names/${id}/`);
+}
+
+export async function approveCrystalProposal(id: number) {
+  await apexPost(`/api/crystal-names/proposals/${id}/approve/`, {});
+}
+
+export async function mergeCrystalProposal(id: number, crystalNameId: number) {
+  return apexPost<{ items: number; lines: number }>(
+    `/api/crystal-names/proposals/${id}/merge/`,
+    { crystal_name: crystalNameId },
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Onboarding                                                         */
 /* ------------------------------------------------------------------ */
 

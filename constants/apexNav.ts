@@ -11,6 +11,7 @@ import {
   UserPlus,
   Users,
   Handshake,
+  Gem,
 } from "lucide-react";
 
 export type ApexNavBadgeKey =
@@ -68,6 +69,12 @@ export const APEX_MONITORING_NAV: ApexNavItem[] = [
     href: "/sales-agents",
     label: "Sales Agents",
     icon: Handshake,
+  },
+  {
+    id: "crystal-names",
+    href: "/crystal-names",
+    label: "Crystal names",
+    icon: Gem,
   },
   {
     id: "audit",
