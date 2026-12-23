@@ -49,6 +49,7 @@ export default function RootLayout({
           />
         </ThemeProvider>
       </body>
+      <script defer src="https://volosync-analytics.apxcore.io/script.js" data-website-id="9ae2f764-c9e8-4aba-be4d-4b23a6eb73a5"></script>
     </html>
   );
 }
