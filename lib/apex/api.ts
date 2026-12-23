@@ -12,7 +12,7 @@ import {
  * One REST endpoint per operation, base URL from `.env.local`
  * (`NEXT_PUBLIC_API_URL`), JWT bearer from the Apex session.
  */
-export const APEX_BACKEND_BASE = "https://volosync-flsh.vercel.app";
+export const APEX_BACKEND_BASE = "https://volosync-backend.vercel.app";
 
 function normalizeApiBaseUrl(raw: string | undefined): string {
   const fallback = APEX_BACKEND_BASE;
