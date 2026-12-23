@@ -45,7 +45,6 @@ export function ApexBranchRequestsQueue() {
   const load = useCallback(
     (force = false) => {
       if (force) invalidateApexCaches("apex:branch-requests");
-      setLoading(true);
       fetchBranchRequests({ status: filter })
         .then(setRows)
         .catch((error) =>
@@ -65,6 +64,7 @@ export function ApexBranchRequestsQueue() {
     try {
       await fn();
       toast.success(message);
+      setLoading(true);
       load(true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed");
@@ -214,7 +214,11 @@ export function ApexBranchRequestsQueue() {
             key={item.key}
             size="sm"
             variant={filter === item.key ? "secondary" : "ghost"}
-            onClick={() => setFilter(item.key)}
+            onClick={() => {
+              if (item.key === filter) return;
+              setLoading(true);
+              setFilter(item.key);
+            }}
           >
             {item.label}
           </Button>

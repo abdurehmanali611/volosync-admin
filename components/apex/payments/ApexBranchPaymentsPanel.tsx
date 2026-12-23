@@ -43,7 +43,6 @@ export function ApexBranchPaymentsPanel() {
 
   const load = useCallback((force = false) => {
     if (force) invalidateApexCaches("apex:branch-payments");
-    setLoading(true);
     fetchBranchPayments({ status: "PENDING" })
       .then((data) => {
         setRows(data);
@@ -93,6 +92,7 @@ export function ApexBranchPaymentsPanel() {
             ? `${row.includedCount - dropped.length} branches renewed`
             : `${row.includedCount} branches renewed`,
       );
+      setLoading(true);
       load(true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed");
